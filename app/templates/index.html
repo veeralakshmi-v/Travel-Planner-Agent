@@ -1,0 +1,55 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Travel Planner Agent</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 40px; max-width:800px;}
+    label{display:block;margin-top:10px}
+    input, textarea { width:100%; padding:8px; margin-top:6px; }
+    button { margin-top:12px; padding:10px 16px; }
+    pre { background:#f4f4f4; padding:12px; overflow:auto; }
+  </style>
+</head>
+<body>
+  <h1>Travel Planner Agent (MVP)</h1>
+  <form id="planForm">
+    <label>Destination
+      <input type="text" id="destination" value="Bangalore" required/>
+    </label>
+    <label>Days
+      <input type="number" id="days" value="3" min="1" required/>
+    </label>
+    <label>Budget (INR)
+      <input type="number" id="budget" value="10000" min="1" required/>
+    </label>
+    <label>Preferences (JSON)
+      <textarea id="preferences" rows="4">{ "origin": "Chennai" }</textarea>
+    </label>
+    <button type="submit">Plan Trip</button>
+  </form>
+
+  <h2>Result</h2>
+  <pre id="result">No plan yet.</pre>
+
+  <script>
+    document.getElementById('planForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const destination = document.getElementById('destination').value;
+      const days = parseInt(document.getElementById('days').value, 10);
+      const budget = parseFloat(document.getElementById('budget').value);
+      let preferences = {};
+      try { preferences = JSON.parse(document.getElementById('preferences').value); } catch(e) { preferences = {}; }
+
+      const body = { destination, days, budget, preferences };
+      const res = await fetch('/api/plan', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      document.getElementById('result').textContent = JSON.stringify(data, null, 2);
+    });
+  </script>
+</body>
+</html>
